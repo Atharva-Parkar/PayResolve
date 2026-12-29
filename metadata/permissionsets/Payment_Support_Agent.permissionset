@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
+<fieldPermissions><field>Case.Issue_Type__c</field><readable>true</readable><editable>true</editable></fieldPermissions>
+<fieldPermissions><field>Case.Payment_Amount__c</field><readable>true</readable><editable>true</editable></fieldPermissions>
+<fieldPermissions><field>Case.Transaction_Reference__c</field><readable>true</readable><editable>true</editable></fieldPermissions>
+<hasActivationRequired>false</hasActivationRequired>
+<label>Payment Support Agent</label>
+<objectPermissions><allowCreate>true</allowCreate><allowDelete>false</allowDelete><allowEdit>true</allowEdit><allowRead>true</allowRead><modifyAllRecords>false</modifyAllRecords><object>Case</object><viewAllRecords>false</viewAllRecords></objectPermissions>
+</PermissionSet>
