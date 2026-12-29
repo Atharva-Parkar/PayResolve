@@ -1,0 +1,263 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+  <apiVersion>62.0</apiVersion>
+  <choices>
+    <name>FailedPayment</name>
+    <choiceText>Payment Failed</choiceText>
+    <dataType>String</dataType>
+    <value>
+      <stringValue>Payment Failed</stringValue>
+    </value>
+  </choices>
+  <choices>
+    <name>WrongPayment</name>
+    <choiceText>Incorrect Payment</choiceText>
+    <dataType>String</dataType>
+    <value>
+      <stringValue>Incorrect Payment</stringValue>
+    </value>
+  </choices>
+  <choices>
+    <name>AccountHelp</name>
+    <choiceText>Account Issue</choiceText>
+    <dataType>String</dataType>
+    <value>
+      <stringValue>Account Issue</stringValue>
+    </value>
+  </choices>
+  <decisions>
+    <name>Check_Amount</name>
+    <label>Check payment amount</label>
+    <locationX>176</locationX>
+    <locationY>265</locationY>
+    <defaultConnector>
+      <targetReference>Correct_Amount</targetReference>
+    </defaultConnector>
+    <defaultConnectorLabel>Missing or invalid</defaultConnectorLabel>
+    <rules>
+      <name>Valid</name>
+      <conditionLogic>or</conditionLogic>
+      <conditions>
+        <leftValueReference>Issue</leftValueReference>
+        <operator>EqualTo</operator>
+        <rightValue>
+          <stringValue>Account Issue</stringValue>
+        </rightValue>
+      </conditions>
+      <conditions>
+        <leftValueReference>Amount</leftValueReference>
+        <operator>GreaterThan</operator>
+        <rightValue>
+          <numberValue>0</numberValue>
+        </rightValue>
+      </conditions>
+      <connector>
+        <targetReference>Support_Queue</targetReference>
+      </connector>
+      <label>Valid</label>
+    </rules>
+  </decisions>
+  <description>Collect a payment or account issue and route the new case to Payment Support.</description>
+  <interviewLabel>Log Payment Issue {!$Flow.CurrentDateTime}</interviewLabel>
+  <label>Log Payment Issue</label>
+  <processType>Flow</processType>
+  <recordCreates>
+    <name>Create_Case</name>
+    <label>Create payment case</label>
+    <locationX>176</locationX>
+    <locationY>495</locationY>
+    <connector>
+      <targetReference>Confirmation</targetReference>
+    </connector>
+    <faultConnector>
+      <targetReference>Could_Not_Save</targetReference>
+    </faultConnector>
+    <inputAssignments>
+      <field>Subject</field>
+      <value>
+        <elementReference>Summary</elementReference>
+      </value>
+    </inputAssignments>
+    <inputAssignments>
+      <field>Issue_Type__c</field>
+      <value>
+        <elementReference>Issue</elementReference>
+      </value>
+    </inputAssignments>
+    <inputAssignments>
+      <field>Payment_Amount__c</field>
+      <value>
+        <elementReference>Amount</elementReference>
+      </value>
+    </inputAssignments>
+    <inputAssignments>
+      <field>Transaction_Reference__c</field>
+      <value>
+        <elementReference>Reference</elementReference>
+      </value>
+    </inputAssignments>
+    <inputAssignments>
+      <field>Status</field>
+      <value>
+        <stringValue>New</stringValue>
+      </value>
+    </inputAssignments>
+    <inputAssignments>
+      <field>Origin</field>
+      <value>
+        <stringValue>Web</stringValue>
+      </value>
+    </inputAssignments>
+    <inputAssignments>
+      <field>OwnerId</field>
+      <value>
+        <elementReference>Support_Queue.Id</elementReference>
+      </value>
+    </inputAssignments>
+    <object>Case</object>
+    <storeOutputAutomatically>true</storeOutputAutomatically>
+  </recordCreates>
+  <recordLookups>
+    <name>Support_Queue</name>
+    <label>Find Payment Support queue</label>
+    <locationX>176</locationX>
+    <locationY>390</locationY>
+    <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+    <connector>
+      <targetReference>Create_Case</targetReference>
+    </connector>
+    <filterLogic>and</filterLogic>
+    <filters>
+      <field>Type</field>
+      <operator>EqualTo</operator>
+      <value>
+        <stringValue>Queue</stringValue>
+      </value>
+    </filters>
+    <filters>
+      <field>DeveloperName</field>
+      <operator>EqualTo</operator>
+      <value>
+        <stringValue>Payment_Support</stringValue>
+      </value>
+    </filters>
+    <getFirstRecordOnly>true</getFirstRecordOnly>
+    <object>Group</object>
+    <storeOutputAutomatically>true</storeOutputAutomatically>
+  </recordLookups>
+  <screens>
+    <name>Payment_Details</name>
+    <label>Payment details</label>
+    <locationX>176</locationX>
+    <locationY>150</locationY>
+    <allowBack>false</allowBack>
+    <allowFinish>true</allowFinish>
+    <allowPause>false</allowPause>
+    <connector>
+      <targetReference>Check_Amount</targetReference>
+    </connector>
+    <fields>
+      <name>Intro</name>
+      <fieldText>&lt;p&gt;Use a transaction reference only. Never enter card or bank account numbers.&lt;/p&gt;</fieldText>
+      <fieldType>DisplayText</fieldType>
+    </fields>
+    <fields>
+      <name>Summary</name>
+      <dataType>String</dataType>
+      <fieldText>Subject</fieldText>
+      <fieldType>InputField</fieldType>
+      <isRequired>true</isRequired>
+      <validationRule>
+        <errorMessage>Enter a summary of up to 255 characters.</errorMessage>
+        <formulaExpression>AND(LEN(TRIM({!Summary})) &gt; 0,LEN({!Summary}) &lt;= 255)</formulaExpression>
+      </validationRule>
+    </fields>
+    <fields>
+      <name>Issue</name>
+      <choiceReferences>FailedPayment</choiceReferences>
+      <choiceReferences>WrongPayment</choiceReferences>
+      <choiceReferences>AccountHelp</choiceReferences>
+      <dataType>String</dataType>
+      <fieldText>Issue Type</fieldText>
+      <fieldType>RadioButtons</fieldType>
+      <isRequired>true</isRequired>
+    </fields>
+    <fields>
+      <name>Amount</name>
+      <dataType>Currency</dataType>
+      <fieldText>Payment Amount (optional for account issues)</fieldText>
+      <fieldType>InputField</fieldType>
+      <isRequired>false</isRequired>
+      <scale>2</scale>
+    </fields>
+    <fields>
+      <name>Reference</name>
+      <dataType>String</dataType>
+      <fieldText>Transaction Reference</fieldText>
+      <fieldType>InputField</fieldType>
+      <isRequired>false</isRequired>
+      <validationRule>
+        <errorMessage>Use 50 characters or fewer.</errorMessage>
+        <formulaExpression>LEN({!Reference}) &lt;= 50</formulaExpression>
+      </validationRule>
+    </fields>
+    <showFooter>true</showFooter>
+    <showHeader>true</showHeader>
+  </screens>
+  <screens>
+    <name>Correct_Amount</name>
+    <label>Check the amount</label>
+    <locationX>500</locationX>
+    <locationY>388</locationY>
+    <allowBack>true</allowBack>
+    <allowFinish>true</allowFinish>
+    <allowPause>false</allowPause>
+    <fields>
+      <name>Amount_Help</name>
+      <fieldText>&lt;p&gt;Enter an amount greater than zero for a failed or incorrect payment. Select Previous to correct the amount. No case was created.&lt;/p&gt;</fieldText>
+      <fieldType>DisplayText</fieldType>
+    </fields>
+    <showFooter>true</showFooter>
+    <showHeader>true</showHeader>
+  </screens>
+  <screens>
+    <name>Could_Not_Save</name>
+    <label>Review the case</label>
+    <locationX>500</locationX>
+    <locationY>610</locationY>
+    <allowBack>true</allowBack>
+    <allowFinish>true</allowFinish>
+    <allowPause>false</allowPause>
+    <fields>
+      <name>Failure</name>
+      <fieldText>&lt;p&gt;Case not saved. Select Previous to check your entries. If the issue continues, ask an administrator to check Case access and the Payment Support queue.&lt;/p&gt;</fieldText>
+      <fieldType>DisplayText</fieldType>
+    </fields>
+    <showFooter>true</showFooter>
+    <showHeader>true</showHeader>
+  </screens>
+  <screens>
+    <name>Confirmation</name>
+    <label>Case created</label>
+    <locationX>176</locationX>
+    <locationY>610</locationY>
+    <allowBack>false</allowBack>
+    <allowFinish>true</allowFinish>
+    <allowPause>false</allowPause>
+    <fields>
+      <name>Receipt</name>
+      <fieldText>&lt;p&gt;&lt;strong&gt;Case saved.&lt;/strong&gt; Open the Open PayResolve Cases list to track its progress.&lt;/p&gt;</fieldText>
+      <fieldType>DisplayText</fieldType>
+    </fields>
+    <showFooter>true</showFooter>
+    <showHeader>true</showHeader>
+  </screens>
+  <start>
+    <locationX>50</locationX>
+    <locationY>0</locationY>
+    <connector>
+      <targetReference>Payment_Details</targetReference>
+    </connector>
+  </start>
+  <status>Active</status>
+</Flow>

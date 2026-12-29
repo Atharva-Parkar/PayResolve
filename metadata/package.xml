@@ -14,6 +14,8 @@
     </types>
     <types>
         <members>Case_Payment_Failed_Priority</members>
+        <members>Log_Payment_Issue</members>
+        <members>PayResolve_Case_Follow_Up</members>
         <name>Flow</name>
     </types>
     <types>
