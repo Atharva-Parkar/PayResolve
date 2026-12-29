@@ -1,1 +1,3 @@
-Add: custom fields, Flow, permission set, app navigation, reports and dashboard. Do not include login credentials, your username or your org URL.
+# Playground screenshots
+
+[Case Path and guidance](path.jpg) for the fictional Autopay declined case.

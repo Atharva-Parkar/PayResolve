@@ -1,8 +1,28 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Package xmlns="http://soap.sforce.com/2006/04/metadata">
-<types><members>Case.Issue_Type__c</members><members>Case.Payment_Amount__c</members><members>Case.Transaction_Reference__c</members><name>CustomField</name></types>
-<types><members>Case_Payment_Failed_Priority</members><name>Flow</name></types>
-<types><members>Payment_Support_Agent</members><name>PermissionSet</name></types>
-<types><members>Payment_Support</members><name>Queue</name></types>
-<version>62.0</version>
+    <types>
+        <members>Case.Issue_Type__c</members>
+        <members>Case.Payment_Amount__c</members>
+        <members>Case.Transaction_Reference__c</members>
+        <members>Case.Resolution_Notes__c</members>
+        <name>CustomField</name>
+    </types>
+    <types>
+        <members>Case.Payment_Amount_Must_Be_Positive</members>
+        <members>Case.Require_PayResolve_Resolution</members>
+        <name>ValidationRule</name>
+    </types>
+    <types>
+        <members>Case_Payment_Failed_Priority</members>
+        <name>Flow</name>
+    </types>
+    <types>
+        <members>Payment_Support_Agent</members>
+        <name>PermissionSet</name>
+    </types>
+    <types>
+        <members>Payment_Support</members>
+        <name>Queue</name>
+    </types>
+    <version>62.0</version>
 </Package>

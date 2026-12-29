@@ -1,6 +1,73 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
-<fields><fullName>Issue_Type__c</fullName><label>Issue Type</label><type>Picklist</type><valueSet><restricted>true</restricted><valueSetDefinition><sorted>false</sorted><value><fullName>Payment Failed</fullName><default>false</default><label>Payment Failed</label></value><value><fullName>Incorrect Payment</fullName><default>false</default><label>Incorrect Payment</label></value><value><fullName>Account Issue</fullName><default>false</default><label>Account Issue</label></value></valueSetDefinition></valueSet></fields>
-<fields><fullName>Payment_Amount__c</fullName><label>Payment Amount</label><type>Currency</type><precision>16</precision><scale>2</scale></fields>
-<fields><fullName>Transaction_Reference__c</fullName><label>Transaction Reference</label><type>Text</type><length>50</length></fields>
+    <fields>
+        <fullName>Issue_Type__c</fullName>
+        <label>Issue Type</label>
+        <type>Picklist</type>
+        <valueSet>
+            <restricted>true</restricted>
+            <valueSetDefinition>
+                <sorted>false</sorted>
+                <value>
+                    <fullName>Payment Failed</fullName>
+                    <default>false</default>
+                    <label>Payment Failed</label>
+                </value>
+                <value>
+                    <fullName>Incorrect Payment</fullName>
+                    <default>false</default>
+                    <label>Incorrect Payment</label>
+                </value>
+                <value>
+                    <fullName>Account Issue</fullName>
+                    <default>false</default>
+                    <label>Account Issue</label>
+                </value>
+            </valueSetDefinition>
+        </valueSet>
+    </fields>
+    <fields>
+        <fullName>Payment_Amount__c</fullName>
+        <label>Payment Amount</label>
+        <type>Currency</type>
+        <precision>16</precision>
+        <scale>2</scale>
+    </fields>
+    <fields>
+        <fullName>Transaction_Reference__c</fullName>
+        <label>Transaction Reference</label>
+        <type>Text</type>
+        <length>50</length>
+    </fields>
+    <fields>
+        <fullName>Resolution_Notes__c</fullName>
+        <description>Summary of the action taken to resolve a PayResolve case.</description>
+        <inlineHelpText>Before closing, describe the action taken and the result. Omit card and bank details.</inlineHelpText>
+        <label>Resolution Notes</label>
+        <type>TextArea</type>
+    </fields>
+    <validationRules>
+        <fullName>Payment_Amount_Must_Be_Positive</fullName>
+        <active>true</active>
+        <description>Require a positive amount for failed or incorrect payments. Other Case types may omit it.</description>
+        <errorConditionFormula>AND(
+  OR(ISPICKVAL(Issue_Type__c, "Payment Failed"),
+     ISPICKVAL(Issue_Type__c, "Incorrect Payment")),
+  OR(ISBLANK(Payment_Amount__c), Payment_Amount__c &lt;= 0)
+)</errorConditionFormula>
+        <errorDisplayField>Payment_Amount__c</errorDisplayField>
+        <errorMessage>Enter a payment amount greater than zero for a failed or incorrect payment.</errorMessage>
+    </validationRules>
+    <validationRules>
+        <fullName>Require_PayResolve_Resolution</fullName>
+        <active>true</active>
+        <description>Require notes on creation as closed or transition to closed for cases with an issue type.</description>
+        <errorConditionFormula>AND(
+  NOT(ISBLANK(TEXT(Issue_Type__c))),
+  ISPICKVAL(Status, "Closed"),
+  OR(ISNEW(), ISCHANGED(Status), ISCHANGED(Resolution_Notes__c), ISCHANGED(Issue_Type__c)),
+  ISBLANK(TRIM(Resolution_Notes__c))
+)</errorConditionFormula>
+        <errorMessage>Add resolution notes describing what was done before closing this case.</errorMessage>
+    </validationRules>
 </CustomObject>

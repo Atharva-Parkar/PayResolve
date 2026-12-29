@@ -17,7 +17,7 @@ Setup > Permission Sets > **Payment Support Agent** > Manage Assignments > add y
 Check field access with a non-admin test user.
 
 ## 3. Add the fields to the Case page
-Setup > Object Manager > Case > Page Layouts > open the layout you use. Drag Issue Type, Payment Amount and Transaction Reference onto it, then Save.
+Setup > Object Manager > Case > Page Layouts > open the layout you use. Drag Issue Type, Payment Amount, Transaction Reference and Resolution Notes onto it, then Save.
 If your Case page uses Dynamic Forms, add them in Lightning App Builder instead.
 
 ## 4. Test the Flow
@@ -46,5 +46,14 @@ Your org's sample cases also appear in these reports. To show only yours, add th
 
 ## 8. Check the permissions
 - Object access: Case Read, Create, Edit. No Delete, View All or Modify All.
-- Field access: Read and Edit on the three custom fields.
+- Field access: Read and Edit on the four custom fields.
 - The permission set does not control which records a user sees. That comes from sharing settings (Setup > Sharing Settings > Case).
+
+## 9. Reproduce the PayResolve configuration
+
+1. In the standard Case Layout, create a two-column **Payment Details** section visible on detail and edit. Place Issue Type and Payment Amount on the first row, Transaction Reference and Resolution Notes on the second. Add notes to Close Case Layout as well.
+2. Enable Path Settings. Create **PayResolve Case Status** on Case, Master, Status. Use Issue Type, Payment Amount, Priority and Transaction Reference for New. Use Transaction Reference and Payment Amount for Working, Case Owner and Priority for Escalated, and Resolution Notes for Closed. Add the guidance described in the README and activate.
+3. Add Path below Highlights Panel in Lightning App Builder. Assign **PayResolve Case** to the PayResolve app on desktop and phone.
+4. Create **Open PayResolve Cases** with All Cases, Closed equals False, Issue Type not equal to blank and no rolling date filter. Use Case Number, Subject, Status, Priority, Issue Type, Payment Amount and Transaction Reference.
+5. In a dedicated training org only, review the impact of making Case internal sharing Private. This affects all Cases. Create Payment Support Manager and its child Payment Support Agent. Leave both unassigned until you have test users. A role grants no object permission by itself.
+6. In the app, add Home, Cases, Contacts, Accounts, Reports and Dashboards. Use PayResolve Overview on Home. Filter all four reports to records with a populated Issue Type. Use a metric for the high-priority count and bar charts for the three breakdowns.
